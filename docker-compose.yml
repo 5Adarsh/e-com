@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  user-db:
+    image: mongo:latest
+    container_name: mongodb_users
+    volumes:
+      - user-data:/data/db
+
+  product-db:
+    image: mongo:latest
+    container_name: mongodb_products
+    volumes:
+      - product-data:/data/db
+
+  order-db:
+    image: mongo:latest
+    container_name: mongodb_orders
+    volumes:
+      - order-data:/data/db
+
+  user-service:
+    build: ./user-service
+    container_name: ecommerce_users
+    ports:
+      - "3001:3001"
+    environment:
+      - MONGO_URL=mongodb://user-db:27017/bharat_users
+      - PORT=3001
+    depends_on:
+      - user-db
+
+  product-service:
+    build: ./product-service
+    container_name: ecommerce_products
+    ports:
+      - "3002:3002"
+    environment:
+      - MONGO_URL=mongodb://product-db:27017/bharat_products
+      - PORT=3002
+    depends_on:
+      - product-db
+
+  order-service:
+    build: ./order-service
+    container_name: ecommerce_orders
+    ports:
+      - "3003:3003"
+    environment:
+      - MONGO_URL=mongodb://order-db:27017/bharat_orders
+      - PORT=3003
+    depends_on:
+      - order-db
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: ecommerce_gateway
+    ports:
+      - "8080:80"
+    depends_on:
+      - user-service
+      - product-service
+      - order-service
+
+  frontend:
+    build: ./frontend
+    container_name: ecommerce_frontend
+    ports:
+      - "3000:80"
+
+volumes:
+  user-data:
+  product-data:
+  order-data:

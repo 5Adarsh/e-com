@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bharat E-Commerce Microservices</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding-top: 2rem; background-color: #f8f9fa; }
+        .card { margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="text-center mb-5">Bharat E-Commerce Dashboard</h1>
+
+    <div class="row">
+        <!-- User Form and List -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">Users</div>
+                <div class="card-body">
+                    <form id="userForm">
+                        <div class="mb-3">
+                            <input type="text" id="userName" class="form-control" placeholder="Name" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="email" id="userEmail" class="form-control" placeholder="Email" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Add User</button>
+                    </form>
+                    <hr>
+                    <ul id="userList" class="list-group"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Form and List -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">Products</div>
+                <div class="card-body">
+                    <form id="productForm">
+                        <div class="mb-3">
+                            <input type="text" id="productName" class="form-control" placeholder="Product Name" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="number" id="productPrice" class="form-control" placeholder="Price (₹)" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Add Product</button>
+                    </form>
+                    <hr>
+                    <ul id="productList" class="list-group"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Form and List -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">Orders</div>
+                <div class="card-body">
+                    <form id="orderForm">
+                        <div class="mb-3">
+                            <input type="text" id="orderUserId" class="form-control" placeholder="User ID" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="text" id="orderProductId" class="form-control" placeholder="Product ID" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="number" id="orderQty" class="form-control" placeholder="Quantity" required>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100">Create Order</button>
+                    </form>
+                    <hr>
+                    <ul id="orderList" class="list-group"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Note: Assuming API Gateway is running on localhost:8080
+    const API_URL = 'http://localhost:8080';
+
+    // Fetch and display data
+    async function loadData() {
+        // Load Users
+        const userRes = await fetch(`${API_URL}/users`);
+        const users = await userRes.json();
+        document.getElementById('userList').innerHTML = users.map(u => 
+            `<li class="list-group-item"><strong>${u.name}</strong> (${u.email})<br><small class="text-muted">ID: ${u._id}</small></li>`
+        ).join('');
+
+        // Load Products
+        const prodRes = await fetch(`${API_URL}/products`);
+        const products = await prodRes.json();
+        document.getElementById('productList').innerHTML = products.map(p => 
+            `<li class="list-group-item"><strong>${p.name}</strong> - ₹${p.price}<br><small class="text-muted">ID: ${p._id}</small></li>`
+        ).join('');
+
+        // Load Orders
+        const orderRes = await fetch(`${API_URL}/orders`);
+        const orders = await orderRes.json();
+        document.getElementById('orderList').innerHTML = orders.map(o => 
+            `<li class="list-group-item">User: ${o.userId}<br>Prod: ${o.productId}<br>Qty: <strong>${o.quantity}</strong></li>`
+        ).join('');
+    }
+
+    // Add User
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('userName').value;
+        const email = document.getElementById('userEmail').value;
+        await fetch(`${API_URL}/users`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email })
+        });
+        loadData();
+    });
+
+    // Add Product
+    document.getElementById('productForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('productName').value;
+        const price = document.getElementById('productPrice').value;
+        await fetch(`${API_URL}/products`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, price })
+        });
+        loadData();
+    });
+
+    // Create Order
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const userId = document.getElementById('orderUserId').value;
+        const productId = document.getElementById('orderProductId').value;
+        const quantity = document.getElementById('orderQty').value;
+        await fetch(`${API_URL}/orders`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId, productId, quantity })
+        });
+        loadData();
+    });
+
+    // Initial Load
+    loadData();
+</script>
+</body>
+</html>
